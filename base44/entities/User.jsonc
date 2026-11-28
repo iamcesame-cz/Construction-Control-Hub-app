@@ -1,0 +1,61 @@
+{
+  "name": "User",
+  "type": "object",
+  "properties": {
+    "job_role": {
+      "type": "string",
+      "enum": [
+        "System Administrator",
+        "Company Owner / CEO",
+        "General Manager",
+        "Internal Audit Manager",
+        "Internal Auditor",
+        "Finance Manager",
+        "Accountant",
+        "Procurement Manager",
+        "Project Manager",
+        "Site Engineer",
+        "Warehouse Officer",
+        "Employee"
+      ],
+      "enumColors": [
+        "purple",
+        "pink",
+        "blue",
+        "green",
+        "green",
+        "yellow",
+        "yellow",
+        "blue",
+        "blue",
+        "gray",
+        "gray",
+        "gray"
+      ]
+    },
+    "phone": {
+      "type": "string",
+      "description": "Philippine mobile number, +63 format"
+    },
+    "department": {
+      "type": "string"
+    },
+    "employment_status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "suspended"
+      ],
+      "enumColors": [
+        "green",
+        "red"
+      ]
+    },
+    "assigned_projects": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

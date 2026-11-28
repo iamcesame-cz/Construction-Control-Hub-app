@@ -1,0 +1,110 @@
+{
+  "name": "InventoryItem",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "sku": {
+      "type": "string"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "cement",
+        "steel",
+        "aggregates",
+        "lumber",
+        "electrical",
+        "plumbing",
+        "consumables",
+        "tools"
+      ],
+      "enumColors": [
+        "gray",
+        "blue",
+        "yellow",
+        "green",
+        "purple",
+        "pink",
+        "gray",
+        "red"
+      ],
+      "default": "consumables"
+    },
+    "unit": {
+      "type": "string"
+    },
+    "quantity": {
+      "type": "number"
+    },
+    "reorder_level": {
+      "type": "number"
+    },
+    "unit_cost": {
+      "type": "number"
+    },
+    "location": {
+      "type": "string"
+    },
+    "project_id": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "name",
+    "quantity"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "name": "RiskItem",
+  "type": "object",
+  "properties": {
+    "area": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "likelihood": {
+      "type": "number"
+    },
+    "impact": {
+      "type": "number"
+    },
+    "score": {
+      "type": "number"
+    },
+    "owner": {
+      "type": "string"
+    },
+    "mitigation": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "open",
+        "monitored",
+        "mitigated",
+        "accepted"
+      ],
+      "enumColors": [
+        "red",
+        "yellow",
+        "green",
+        "gray"
+      ],
+      "default": "open"
+    },
+    "review_date": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "title",
+    "likelihood",
+    "impact"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -1,0 +1,137 @@
+{
+  "name": "AuditEngagement",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string"
+    },
+    "code": {
+      "type": "string"
+    },
+    "audit_area": {
+      "type": "string"
+    },
+    "year": {
+      "type": "number"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "operational",
+        "financial",
+        "compliance",
+        "project",
+        "special"
+      ],
+      "enumColors": [
+        "blue",
+        "green",
+        "purple",
+        "yellow",
+        "pink"
+      ],
+      "default": "operational"
+    },
+    "risk_rating": {
+      "type": "string",
+      "enum": [
+        "high",
+        "medium",
+        "low"
+      ],
+      "enumColors": [
+        "red",
+        "yellow",
+        "green"
+      ],
+      "default": "medium"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "planned",
+        "fieldwork",
+        "reporting",
+        "closed"
+      ],
+      "enumColors": [
+        "blue",
+        "yellow",
+        "purple",
+        "gray"
+      ],
+      "default": "planned"
+    },
+    "lead_auditor": {
+      "type": "string"
+    },
+    "start_date": {
+      "type": "string"
+    },
+    "end_date": {
+      "type": "string"
+    },
+    "objectives": {
+      "type": "string"
+    },
+    "scope": {
+      "type": "string"
+    },
+    "checklist_progress": {
+      "type": "number"
+    }
+  },
+  "required": [
+    "title",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
