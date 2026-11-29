@@ -122,15 +122,33 @@ const auth = {
       e.status = 401;
       throw e;
     }
-    const { data: profile, error } = await supabase
-      .from("user")
-      .select("*")
-      .eq("email", user.email)
-      .maybeSingle();
-    if (error) {
-      const e = new Error(`user lookup: ${error.message}`);
-      e.status = 500;
-      throw e;
+    // Email users match by email; phone-OTP users have no email, match by phone.
+    let profile = null;
+    if (user.email) {
+      const { data, error } = await supabase
+        .from("user")
+        .select("*")
+        .eq("email", user.email)
+        .maybeSingle();
+      if (error) {
+        const e = new Error(`user lookup: ${error.message}`);
+        e.status = 500;
+        throw e;
+      }
+      profile = data;
+    }
+    if (!profile && user.phone) {
+      const { data, error } = await supabase
+        .from("user")
+        .select("*")
+        .eq("phone", user.phone)
+        .maybeSingle();
+      if (error) {
+        const e = new Error(`user lookup: ${error.message}`);
+        e.status = 500;
+        throw e;
+      }
+      profile = data;
     }
     if (!profile) {
       // Signed in at Supabase but not provisioned in the app's user table.

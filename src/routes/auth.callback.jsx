@@ -3,6 +3,7 @@ const db = globalThis.__B44_DB__ || { auth: {} };
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { safeReturnTo } from "@/lib/authReturnTo";
+import { supabase } from "@/lib/localDb";
 
 export const Route = createFileRoute("/auth/callback")({
   component: AuthCallback,
@@ -12,12 +13,22 @@ function AuthCallback() {
   const returnTo = safeReturnTo();
 
   useEffect(() => {
-    // The Supabase client will handle the code exchange automatically
-    // when the page loads with the ?code= parameter from the OAuth redirect.
-    // We just need to wait for the session to be established, then redirect.
+    // Explicit PKCE exchange (same pattern as resetPassword's exchangeCodeForSession):
+    // the auto detectSessionInUrl exchange races with this check and can redirect
+    // to /login?error before the session lands.
     const checkSession = async () => {
+      const params = new URLSearchParams(window.location.search);
+      const oauthError = params.get("error_description") || params.get("error");
+      if (oauthError) {
+        window.location.href = `/login?error=${encodeURIComponent(oauthError)}`;
+        return;
+      }
+      const code = params.get("code");
       try {
-        // This will complete the PKCE flow if there's a code in the URL
+        if (code) {
+          const { error } = await supabase.auth.exchangeCodeForSession(code);
+          if (error) throw error;
+        }
         await db.auth.isAuthenticated();
         window.location.href = returnTo;
       } catch (err) {
