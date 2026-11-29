@@ -196,6 +196,20 @@ const auth = {
     sessionLoaded = true;
     return data;
   },
+  // Email OTP (magic link / in-band code via Supabase SMTP). Used as the fallback when
+  // SMS providers are unavailable (e.g. Twilio trials not supported in PH).
+  async sendEmailOtp(email) {
+    const { error } = await supabase.auth.signInWithOtp({ email });
+    if (error) throw error;
+    return { sent: true };
+  },
+  async verifyEmailOtp(email, token) {
+    const { data, error } = await supabase.auth.verifyOtp({ email, token, type: "email" });
+    if (error) throw error;
+    sessionCache = data.session;
+    sessionLoaded = true;
+    return data;
+  },
   async resetPasswordRequest(email) {
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo: `${window.location.origin}/reset-password`,

@@ -1,6 +1,6 @@
 const db = globalThis.__B44_DB__ || { auth: {} };
 
-import { Lock, LogIn, Mail, Phone, ArrowLeft, Chrome } from "lucide-react";
+import { Lock, LogIn, Mail, ArrowLeft } from "lucide-react";
 import { useState } from "react";
 
 import { AuthLayout } from "@/components/auth/AuthLayout";
@@ -9,15 +9,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { safeReturnTo } from "@/lib/authReturnTo";
 
-// The /login page. Email + password OR phone + SMS OTP against Supabase Auth.
+// The /login page. Email + password OR email OTP against Supabase Auth.
 // Accounts are created by the admin (no public sign-up). ?returnTo= is where
 // the visitor lands after signing in.
 export function LoginPage() {
   const returnTo = safeReturnTo();
-  const [mode, setMode] = useState("email"); // "email" | "phone" | "phone-otp"
+  const [mode, setMode] = useState("email"); // "email" | "code" | "code-otp"
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [phone, setPhone] = useState("");
   const [otp, setOtp] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -40,8 +39,8 @@ export function LoginPage() {
     setError("");
     setBusy(true);
     try {
-      await db.auth.sendPhoneOtp(phone);
-      setMode("phone-otp");
+      await db.auth.sendEmailOtp(email);
+      setMode("code-otp");
       setBusy(false);
     } catch (err) {
       setError(err.message || "Failed to send code");
@@ -54,7 +53,7 @@ export function LoginPage() {
     setError("");
     setBusy(true);
     try {
-      await db.auth.verifyPhoneOtp(phone, otp);
+      await db.auth.verifyEmailOtp(email, otp);
       window.location.href = returnTo;
     } catch (err) {
       setError(err.message || "Invalid code");
@@ -77,13 +76,13 @@ export function LoginPage() {
         </button>
         <button
           role="tab"
-          aria-selected={mode === "phone" || mode === "phone-otp"}
-          onClick={() => { setMode("phone"); setError(""); setOtp(""); }}
+          aria-selected={mode === "code" || mode === "code-otp"}
+          onClick={() => { setMode("code"); setError(""); setOtp(""); }}
           className={`flex-1 py-2 text-sm font-medium rounded-lg transition-colors ${
-            (mode === "phone" || mode === "phone-otp") ? "bg-brand text-white" : "text-muted-foreground hover:text-foreground"
+            (mode === "code" || mode === "code-otp") ? "bg-brand text-white" : "text-muted-foreground hover:text-foreground"
           }`}
         >
-          <Phone className="mr-1.5 inline h-4 w-4" aria-hidden="true" /> Phone
+          <Lock className="mr-1.5 inline h-4 w-4" aria-hidden="true" /> Code
         </button>
       </div>
 
@@ -120,16 +119,16 @@ export function LoginPage() {
         </div>
       )}
 
-      {/* Phone number entry */}
-      {mode === "phone" && (
+      {/* Code request */}
+      {mode === "code" && (
         <form onSubmit={sendOtp} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="login-phone">Phone number</Label>
+            <Label htmlFor="login-code-email">Email</Label>
             <div className="relative">
-              <Phone className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-              <Input id="login-phone" type="tel" autoComplete="tel" autoFocus placeholder="+63 9xx xxx xxxx" value={phone} onChange={(e) => setPhone(e.target.value)} className="h-12 pl-10" required />
+              <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+              <Input id="login-code-email" type="email" autoComplete="email" autoFocus placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} className="h-12 pl-10" required />
             </div>
-            <p className="text-xs text-muted-foreground">Enter your phone in E.164 format (e.g., +639171234567)</p>
+            <p className="text-xs text-muted-foreground">We'll send a verification code to that email.</p>
           </div>
           <SubmitButton busy={busy} busyLabel="Sending code...">
             Send code
@@ -138,7 +137,7 @@ export function LoginPage() {
       )}
 
       {/* OTP entry */}
-      {mode === "phone-otp" && (
+      {mode === "code-otp" && (
         <form onSubmit={verifyOtp} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="login-otp">Verification code</Label>
@@ -146,13 +145,13 @@ export function LoginPage() {
               <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
               <Input id="login-otp" type="text" autoComplete="one-time-code" autoFocus placeholder="••••••" value={otp} onChange={(e) => setOtp(e.target.value)} className="h-12 pl-10 text-center text-2xl tracking-widest" required maxLength={6} />
             </div>
-            <p className="text-xs text-muted-foreground">Sent to <span className="font-medium">{phone}</span></p>
+            <p className="text-xs text-muted-foreground">Sent to <span className="font-medium">{email}</span></p>
           </div>
           <SubmitButton busy={busy} busyLabel="Verifying...">
             Verify
           </SubmitButton>
-          <button type="button" onClick={() => { setMode("phone"); setError(""); setOtp(""); }} className="text-sm text-primary hover:underline">
-            <ArrowLeft className="mr-1 inline h-3 w-3" aria-hidden="true" /> Change number
+          <button type="button" onClick={() => { setMode("code"); setError(""); setOtp(""); }} className="text-sm text-primary hover:underline">
+            <ArrowLeft className="mr-1 inline h-3 w-3" aria-hidden="true" /> Change email
           </button>
         </form>
       )}
